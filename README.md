@@ -12,7 +12,7 @@
 GitHub Pages 地址：
 
 ```
-https://rel1caboat.github.io/wanyeji/
+https://rel1caboat.github.io/record/
 ```
 
 ## 本地离线启动
