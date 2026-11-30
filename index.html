@@ -827,9 +827,9 @@ textarea{resize:vertical;min-height:84px;line-height:1.8}
       <div class="block-title">桌面与离线</div>
       <div class="data-acts">
         <button type="button" class="btn small" id="btnInstall">安装到桌面</button>
-        <button type="button" class="btn small" id="btnDownload">下载网页文件</button>
+        <button type="button" class="btn small" id="btnDownload">下载单文件 HTML</button>
       </div>
-      <div class="hint">装到桌面后从图标直接打开，断网也能翻档案；下载的 HTML 双击即可离线运行。</div>
+      <div class="hint">装到桌面后从图标直接打开，断网也能翻档案；单文件版把字体和当前记录都打包进一个 .html，双击即可离线打开。</div>
     </div>
     <div class="hint">当前配色：<b id="themeName">奶油橙绿</b> · 当前字体：<b id="fontName">宋体</b></div>
     <div class="modal-acts">
@@ -890,9 +890,11 @@ const DEFAULT_DATA = {
 };
 
 let store;
+/* 单文件版内嵌的存档：仅在本地没有存档时作为初始数据 */
+const SEED = (window.__WANYEJI_SEED__ && typeof window.__WANYEJI_SEED__ === "object") ? window.__WANYEJI_SEED__ : null;
 try {
   const raw = localStorage.getItem(KEY);
-  store = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_DATA));
+  store = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(SEED || DEFAULT_DATA));
   if (!store.theme || !store.records) throw new Error("bad data");
 } catch (e) {
   store = JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -908,6 +910,8 @@ store.presetsDeleted = !!store.presetsDeleted;
 function save(){
   try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {}
 }
+/* 单文件版首次打开：把内嵌存档落成本地存档 */
+if (SEED && !localStorage.getItem(KEY)) save();
 
 /* ===================== 主题 ===================== */
 const THEMES = {
@@ -1925,16 +1929,29 @@ document.getElementById("btnInstall").addEventListener("click", async () => {
   installPrompt = null;
 });
 
-/* 把当前页面序列化成一个自带脚本的单文件 HTML，双击即离线可用 */
-document.getElementById("btnDownload").addEventListener("click", () => {
-  const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+/* 下载单文件 HTML：取 standalone.html（字体已内嵌），再把当前存档塞进去，双击即离线可用 */
+document.getElementById("btnDownload").addEventListener("click", async () => {
+  const name = "万页集.html";
+  const slot = "/*SEED" + "-SLOT*/";
+  let html = "";
+  try {
+    const res = await fetch("./standalone.html", { cache: "no-store" });
+    if (!res.ok) throw new Error("no standalone");
+    html = await res.text();
+    if (!html.includes(slot)) throw new Error("bad template");
+    const data = JSON.stringify(store).replace(/</g, "\\u003c");
+    html = html.split("null;" + slot).join(data + ";" + slot);
+  } catch (err) {
+    /* 兜底：直接序列化当前页面（字体已内嵌时同样可离线用） */
+    html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+  }
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "万页集.html";
+  a.download = name;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  toast("已下载，双击就能离线打开");
+  toast("已下载单文件版，双击就能离线打开");
 });
 
 </script>

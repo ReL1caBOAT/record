@@ -1,10 +1,11 @@
 /* 万页集 · 离线缓存 */
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "wanyeji-" + VERSION;
 
 const CORE = [
   "./",
   "./index.html",
+  "./standalone.html",
   "./manifest.webmanifest",
   "./assets/icons/favicon.svg",
   "./assets/icons/favicon-32.png",

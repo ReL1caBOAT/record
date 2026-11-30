@@ -30,7 +30,7 @@ https://rel1caboat.github.io/record/
 
 3. **装到桌面**：先访问线上地址，在 Edge / Chrome 里点地址栏右侧的安装图标，或「菜单 → 安装此站点」。装好后从桌面图标打开，断网照常使用（首次访问会把页面和字体缓存到本地）。
 
-> 页面设置的「桌面与离线」里也有两个按钮：「安装到桌面」直接触发安装弹窗；「下载网页文件」会把当前页面存成一个单文件 HTML 下载到本地，双击即可离线使用（单文件不带像素字体文件，字体回落到宋体）。
+> 页面设置的「桌面与离线」里有两个按钮：「安装到桌面」直接触发安装弹窗；「下载单文件 HTML」会下载一份 `万页集.html` —— 像素字体和当前所有记录都打包进去了，一个文件、双击就能离线打开（也可以直接访问 [`/standalone.html`](https://rel1caboat.github.io/record/standalone.html) 拿到不含个人数据的空白单文件版）。
 
 ## 功能
 
@@ -50,6 +50,8 @@ https://rel1caboat.github.io/record/
 ```
 .
 ├── index.html              # 全部页面、样式、脚本（单文件应用）
+├── standalone.html         # 单文件离线版：像素字体以 data URI 内嵌（由 build_standalone.py 生成）
+├── build_standalone.py     # 重新生成 standalone.html 的小脚本
 ├── manifest.webmanifest    # PWA 清单（图标、启动方式）
 ├── sw.js                   # Service Worker，离线缓存
 ├── assets/
@@ -67,7 +69,7 @@ https://rel1caboat.github.io/record/
 
 ## 更新到线上
 
-改完 `index.html` 后，把改动提交到 `main` 分支，GitHub Pages 会自动重新发布（约 1 分钟）。若改动涉及新增静态文件，记得同步加进 `sw.js` 的 `CORE` 列表，并把 `VERSION` 加一，旧缓存才会被替换。
+改完 `index.html` 后，把改动提交到 `main` 分支，GitHub Pages 会自动重新发布（约 1 分钟）。若改动涉及新增静态文件，记得同步加进 `sw.js` 的 `CORE` 列表，并把 `VERSION` 加一，旧缓存才会被替换。改了 `index.html` 记得再跑一次 `python build_standalone.py`，否则单文件版会和线上站点不一致。
 
 ## 许可
 
