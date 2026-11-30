@@ -1,0 +1,24 @@
+{
+  "name": "万页集 · 阅读档案",
+  "short_name": "万页集",
+  "description": "书籍与影视的私人阅读档案：读书记录、书评影评、摘抄、心愿单与备忘，数据只存在你自己的浏览器里。",
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FFF8E9",
+  "theme_color": "#FF5B2E",
+  "categories": ["books", "productivity", "lifestyle"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "档案记录", "short_name": "档案", "url": "./index.html#/archive", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "摘抄", "short_name": "摘抄", "url": "./index.html#/quotes", "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
