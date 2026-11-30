@@ -1,5 +1,5 @@
 /* 万页集 · 离线缓存 */
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = "wanyeji-" + VERSION;
 
 const CORE = [

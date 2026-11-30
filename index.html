@@ -200,6 +200,16 @@ a{color:inherit}
 }
 .fav[aria-pressed="true"]{opacity:1}
 
+/* 卡片模式下的快捷删除（悬停才出现，避免干扰） */
+.mini-del{
+  position:absolute;right:8px;bottom:8px;width:22px;height:22px;padding:0;z-index:3;
+  font-family:inherit;font-size:13px;line-height:1;cursor:pointer;
+  border:2px solid var(--line);background:var(--panel);color:var(--soft);
+  box-shadow:2px 2px 0 var(--shadow);opacity:0;transition:.12s;
+}
+.arc-card:hover .mini-del,.arc-card:focus-within .mini-del{opacity:1}
+.mini-del:hover{background:var(--accent);color:#fff}
+
 /* 档案列表 */
 .arc-list{display:flex;flex-direction:column;gap:12px}
 .arc-row{
@@ -671,6 +681,7 @@ textarea{resize:vertical;min-height:84px;line-height:1.8}
         <div class="hint">【可写书评/影评】</div>
       </div>
       <div class="modal-acts">
+        <button type="button" class="btn small danger hide" id="recDel" style="margin-right:auto">删除这条</button>
         <button type="button" class="btn" id="btnCancel">取消</button>
         <button type="submit" class="btn primary">保存档案</button>
       </div>
@@ -824,6 +835,14 @@ textarea{resize:vertical;min-height:84px;line-height:1.8}
       <div class="hint">导出一份 JSON 备份（档案、心愿、摘抄、备忘、个人资料），换设备也能带走。</div>
     </div>
     <div class="block">
+      <div class="block-title">示例内容</div>
+      <div class="data-acts">
+        <button type="button" class="btn small danger" id="demoClear">删除示例内容</button>
+        <button type="button" class="btn small" id="demoRestore">恢复示例内容</button>
+      </div>
+      <div class="hint">只清掉一开始的示例档案、心愿、摘抄和备忘，你自己写的东西一条都不动。</div>
+    </div>
+    <div class="block">
       <div class="block-title">桌面与离线</div>
       <div class="data-acts">
         <button type="button" class="btn small" id="btnInstall">安装到桌面</button>
@@ -912,6 +931,55 @@ function save(){
 }
 /* 单文件版首次打开：把内嵌存档落成本地存档 */
 if (SEED && !localStorage.getItem(KEY)) save();
+
+/* ===================== 示例内容（删除 / 恢复） ===================== */
+const demoKey = {
+  records: r => "r|" + r.type + "|" + r.title + "|" + (r.note || ""),
+  wishes:  w => "w|" + w.type + "|" + w.title + "|" + (w.tag || ""),
+  quotes:  q => "q|" + q.text + "|" + (q.from || ""),
+  memos:   m => "m|" + m.text
+};
+const DEMO_SIGS = {};
+Object.keys(demoKey).forEach(k => { DEMO_SIGS[k] = DEFAULT_DATA[k].map(demoKey[k]); });
+
+function renderAll(){
+  renderHome(); renderOverview(); renderArchive();
+  renderWishlist(); renderQuotes(); renderMemos(); renderProfile();
+}
+
+function demoClear(){
+  const total = () => store.records.length + store.wishes.length + store.quotes.length + store.memos.length;
+  const before = total();
+  Object.keys(demoKey).forEach(k => {
+    const sigs = DEMO_SIGS[k], key = demoKey[k];
+    store[k] = store[k].filter(it => !sigs.includes(key(it)));
+  });
+  const removed = before - total();
+  if (!removed) { toast("已经没有示例内容了"); return; }
+  save(); renderAll(); toast(`已删除 ${removed} 条示例内容`);
+}
+
+function demoRestore(){
+  let added = 0;
+  Object.keys(demoKey).forEach(k => {
+    const key = demoKey[k], sigs = DEMO_SIGS[k];
+    const have = new Set(store[k].map(key));
+    DEFAULT_DATA[k].forEach(it => {
+      if (have.has(key(it))) return;
+      const copy = JSON.parse(JSON.stringify(it));
+      copy.id = uid();
+      store[k].push(copy); have.add(key(copy)); added++;
+    });
+  });
+  if (!added) { toast("示例内容都在，不用恢复"); return; }
+  save(); renderAll(); toast(`已恢复 ${added} 条示例内容`);
+}
+
+document.getElementById("demoClear").addEventListener("click", () => {
+  if (!confirm("删除全部示例内容？只清掉最初的那批示例，自己写的一条不动。")) return;
+  demoClear();
+});
+document.getElementById("demoRestore").addEventListener("click", demoRestore);
 
 /* ===================== 主题 ===================== */
 const THEMES = {
@@ -1124,6 +1192,7 @@ function renderArchive(){
     wrap.innerHTML = `<div class="arc-cards">${list.map(r => `
       <article class="arc-card mini" style="--c:${typeColor(r.type)}" data-edit="${r.id}" role="button" tabindex="0" title="点击编辑">
         ${favHTML(r)}
+        <button class="mini-del" data-del="${r.id}" title="删除这条档案" aria-label="删除">×</button>
         <div class="top">
           <h3>${esc(r.title)}</h3>
           <span class="type-badge ${r.type}">${typeName(r.type)}</span>
@@ -1171,13 +1240,14 @@ document.getElementById("arcBody").addEventListener("click", e => {
     }
     return;
   }
-  if (ed) openRecord(ed.dataset.edit);
   if (dl) {
     if (confirm("删除这条档案？删除后不可恢复。")) {
       store.records = store.records.filter(r => r.id !== dl.dataset.del);
       save(); renderOverview(); renderArchive(); renderHome(); toast("已删除");
     }
+    return;
   }
+  if (ed) openRecord(ed.dataset.edit);
 });
 
 /* ===================== 弹窗：新建 / 编辑 ===================== */
@@ -1202,9 +1272,19 @@ function openRecord(id){
   document.getElementById("fTag").value = rec ? (rec.tag || "") : "";
   document.getElementById("fDate").value = rec ? (rec.date || "") : "";
   document.getElementById("fNote").value = rec ? (rec.note || "") : "";
+  document.getElementById("recDel").classList.toggle("hide", !rec);
   modal.classList.remove("hide");
   setTimeout(() => document.getElementById("fTitle").focus(), 60);
 }
+
+/* 弹窗里也能删：卡片模式靠点击卡片进编辑，再从这里删掉 */
+document.getElementById("recDel").addEventListener("click", () => {
+  if (!editingId) return;
+  if (!confirm("删除这条档案？删除后不可恢复。")) return;
+  store.records = store.records.filter(r => r.id !== editingId);
+  save(); closeModal();
+  renderOverview(); renderArchive(); renderHome(); toast("已删除");
+});
 
 document.getElementById("btnNew").addEventListener("click", () => openRecord(null));
 document.getElementById("btnCancel").addEventListener("click", closeModal);
