@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正在跳转到新的地址…</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:#FFF8E9;color:#141728;font-family:"SimSun","宋体",serif;line-height:1.9}
+.box{border:3px solid #141728;background:#fff;box-shadow:6px 6px 0 rgba(20,23,40,.88);padding:26px 30px;max-width:420px}
+h1{font-size:18px;letter-spacing:2px;margin:0 0 10px}
+p{font-size:13px;color:#5B6176;margin:0}
+a{color:#FF5B2E}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>万页集搬家了</h1>
+  <p>新地址：<a href="https://rel1caboat.github.io/record/">rel1caboat.github.io/record/</a></p>
+  <p id="msg">如果浏览器没有自动跳转，点上面的链接就好。</p>
+</div>
+<script>
+(function(){
+  var p = location.pathname;
+  if (p.indexOf("/wanyeji") === 0) {
+    location.replace("https://rel1caboat.github.io" + p.replace("/wanyeji", "/record") + location.search + location.hash);
+  }
+})();
+</script>
+</body>
+</html>
