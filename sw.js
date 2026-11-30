@@ -1,5 +1,5 @@
 /* 万页集 · 离线缓存 */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "wanyeji-" + VERSION;
 
 const CORE = [
@@ -94,12 +94,16 @@ const CORE = [
 ];
 
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(CORE))
-      .then(() => self.skipWaiting())
-      .catch(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    /* 逐个缓存：单个资源失败不至于让整份离线包作废 */
+    await Promise.all(CORE.map(async url => {
+      try {
+        await cache.add(new Request(url, { cache: "reload" }));
+      } catch (e) {}
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", event => {
