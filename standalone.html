@@ -880,6 +880,8 @@ textarea{resize:vertical;min-height:84px;line-height:1.8}
 .wish-head .cn{font-size:11px;color:var(--soft);letter-spacing:1px;margin-left:auto}
 .wish-rail .wish-grid{grid-template-columns:1fr;gap:10px;padding:12px}
 .wish-rail .wish-card{padding:11px 12px 10px;box-shadow:3px 3px 0 var(--shadow)}
+.wish-rail .wish-card{padding:12px 13px 11px;border-radius:var(--r-md);
+  box-shadow:0 8px 22px color-mix(in srgb,var(--c) 22%,transparent),var(--glass-in)}
 .wish-rail .wish-card::before{height:4px}
 .wish-rail .wish-card h3{font-size:15px;letter-spacing:1px;line-height:1.45}
 .wish-rail .wish-card .meta{margin:6px 0 8px}
@@ -1097,6 +1099,214 @@ textarea{resize:vertical;min-height:84px;line-height:1.8}
   .theme-btn .sw i{width:12px;height:12px}
 }
 @media (prefers-reduced-motion:reduce){.view{animation:none}}
+
+/* ===================== 液态玻璃皮肤 ===================== */
+:root{
+  --r-sm:12px; --r-md:16px; --r:20px; --r-lg:26px;
+  --glass-a:rgba(255,255,255,.60);
+  --glass-b:rgba(255,255,255,.26);
+  --glass-line:rgba(255,255,255,.62);
+  --glass-blur:20px;
+  --glass-glow:0 18px 40px color-mix(in srgb,var(--ink) 13%,transparent);
+  --glass-in:inset 0 1px 0 rgba(255,255,255,.82), inset 0 -1px 0 rgba(255,255,255,.22);
+}
+/* 深色主题 / 深色自定义：换成暗玻璃 */
+body[data-theme="gold"],body[data-dark="1"]{
+  --glass-a:rgba(255,255,255,.11);
+  --glass-b:rgba(255,255,255,.03);
+  --glass-line:color-mix(in srgb,var(--accent) 28%,transparent);
+  --glass-glow:0 18px 46px rgba(0,0,0,.62);
+  --glass-in:inset 0 1px 0 rgba(255,255,255,.15), inset 0 -1px 0 rgba(255,255,255,.05);
+}
+
+/* 背景给玻璃一点可折射的色块 */
+body{
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1100px 780px at 6% -12%, color-mix(in srgb,var(--accent) 26%,transparent), transparent 60%),
+    radial-gradient(940px 720px at 100% 0%, color-mix(in srgb,var(--accent2) 24%,transparent), transparent 62%),
+    radial-gradient(820px 640px at 52% 110%, color-mix(in srgb,var(--accent) 15%,transparent), transparent 66%),
+    radial-gradient(var(--dot) 1px, transparent 1.6px);
+  background-size:auto,auto,auto,12px 12px;
+  background-attachment:fixed,fixed,fixed,scroll;
+}
+
+/* 玻璃面：统一圆角、磨砂、内高光 */
+.side,.panel,.arc-card,.arc-row,.wish-card,.wish-rail,.qcard,.memo-card,.memo-head,.donut-card,
+.board-col,.stat,.fav-panel,.theme-btn,.font-btn,.seg,.btn,.appearance,.empty,.themes-empty,.toast{
+  border:1px solid var(--glass-line);
+  border-radius:var(--r);
+  background:linear-gradient(150deg,
+    color-mix(in srgb,var(--accent) 8%,var(--glass-a)),
+    var(--glass-b) 58%,
+    color-mix(in srgb,var(--accent2) 10%,var(--glass-a)));
+  -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+  box-shadow:var(--glass-glow),var(--glass-in);
+}
+
+/* 侧栏 */
+.side{border-left:none;border-radius:0 var(--r-lg) var(--r-lg) 0;padding:30px 18px 18px;gap:24px}
+.side::before{height:1px;opacity:0}
+
+/* 导航：选中项 = 圆角玻璃胶囊 */
+.nav{gap:6px}
+.nav a{border:1px solid transparent;border-radius:var(--r-md);padding:10px 14px;transition:.16s}
+.nav a .ndt{border:none;border-radius:50%;width:8px;height:8px;background:currentColor;opacity:.45}
+.nav a:hover{background:color-mix(in srgb,var(--accent) 13%,transparent);
+  border-color:color-mix(in srgb,var(--accent) 32%,transparent);box-shadow:none;transform:none}
+.nav a.on{
+  background:linear-gradient(140deg,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent));
+  color:var(--on-accent);border-color:color-mix(in srgb,var(--accent) 48%,var(--glass-line));
+  box-shadow:0 10px 26px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.nav a.on .ndt{background:var(--on-accent);opacity:.92}
+
+/* 设置按钮 / 按钮：小圆角玻璃 */
+.btn,.appearance,.font-btn,.theme-btn{border-radius:var(--r-sm);box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 10%,transparent),var(--glass-in)}
+.btn{padding:8px 16px}
+.btn.small{border-radius:10px;padding:4px 11px}
+.btn:hover,.appearance:hover,.theme-btn:hover,.font-btn:hover{transform:none;box-shadow:0 12px 26px color-mix(in srgb,var(--ink) 14%,transparent),var(--glass-in)}
+.btn.primary{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 70%,#fff),var(--accent));
+  color:var(--on-accent);border-color:color-mix(in srgb,var(--accent) 46%,var(--glass-line));
+  box-shadow:0 12px 28px color-mix(in srgb,var(--accent) 34%,transparent),inset 0 1px 0 rgba(255,255,255,.55);
+}
+.btn.danger{color:var(--accent)}
+.btn.danger:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+
+/* 分段控件：整体胶囊，选项也是胶囊 */
+.seg{border-radius:999px;padding:4px;gap:4px;box-shadow:0 8px 22px color-mix(in srgb,var(--ink) 10%,transparent),var(--glass-in)}
+.seg button{border:none;border-radius:999px;padding:5px 16px;transition:.16s}
+.seg button.on{background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent));
+  color:var(--on-accent);box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 34%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
+
+/* 选择重点框：与玻璃卡同半径 + 外发光 */
+.theme-btn.on,.font-btn.on{
+  background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 66%,#fff),var(--accent));
+  color:var(--on-accent);border-radius:var(--r-md);border-color:color-mix(in srgb,var(--accent) 42%,var(--glass-line));
+  box-shadow:0 16px 34px color-mix(in srgb,var(--accent) 36%,transparent),inset 0 1px 0 rgba(255,255,255,.55);
+  outline:none;
+}
+.theme-btn .sw i{border:none;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.6)}
+
+/* 输入框 */
+input[type=text],textarea,input[type=color]{
+  border:1px solid var(--glass-line);border-radius:var(--r-sm);
+  background:linear-gradient(160deg,var(--glass-a),var(--glass-b));
+  -webkit-backdrop-filter:blur(10px) saturate(160%);backdrop-filter:blur(10px) saturate(160%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 16px color-mix(in srgb,var(--ink) 8%,transparent);
+  padding:9px 12px;
+}
+input[type=color]{padding:3px}
+input[type=text]:focus,textarea:focus{
+  outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.6);
+  border-color:color-mix(in srgb,var(--accent) 50%,var(--glass-line));
+}
+
+/* 徽标 / 标签 */
+.type-badge{border:1px solid var(--glass-line);border-radius:999px;padding:1px 10px 1px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.type-badge::before{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.82)}
+.tag{border:1px solid var(--glass-line);border-radius:9px;background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.hint{letter-spacing:.4px}
+
+/* 顶部标题下的短杠改成渐变胶囊 */
+.page-head .bar{height:4px;width:88px;border:none;border-radius:999px;
+  background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent2) 70%,var(--accent)));
+  box-shadow:0 4px 12px color-mix(in srgb,var(--accent) 30%,transparent);margin-top:12px}
+
+/* 总览：统计卡去掉顶部色条，改成一抹渐变 */
+.stat{border-radius:var(--r-lg);padding:14px 16px}
+.stat::before{height:100%;border-radius:inherit;opacity:.10;
+  background:radial-gradient(120% 100% at 0% 0%,var(--c,var(--accent)),transparent 62%)}
+.donut-card,.board-col{border-radius:var(--r-lg)}
+.board-col .bh{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.board-col .dot,.memo-title .dt,.wh-dot{border:none;border-radius:50%;box-shadow:0 2px 8px color-mix(in srgb,var(--c,var(--accent2)) 45%,transparent)}
+.ov-item{border:1px solid var(--glass-line);border-radius:var(--r-sm);background:color-mix(in srgb,var(--c) 12%,transparent);transition:.16s}
+.ov-item:hover{transform:translateX(2px);box-shadow:0 8px 20px color-mix(in srgb,var(--c) 24%,transparent)}
+.board-empty{border-radius:var(--r-md);border:1px dashed color-mix(in srgb,var(--ink) 28%,transparent)}
+
+/* 档案卡：去掉硬色条，改成柔和的类型光晕 */
+.arc-card{border-radius:var(--r-lg);padding:16px 18px 14px;
+  background-image:
+    linear-gradient(150deg,color-mix(in srgb,var(--c) 20%,transparent),transparent 62%),
+    linear-gradient(150deg,color-mix(in srgb,var(--accent) 7%,var(--glass-a)),var(--glass-b) 58%,color-mix(in srgb,var(--accent2) 9%,var(--glass-a)))}
+.arc-card::before{display:none}
+.arc-card:hover{transform:translateY(-3px);box-shadow:0 22px 44px color-mix(in srgb,var(--c) 22%,transparent),var(--glass-in)}
+.arc-card.mini{border-radius:var(--r);min-height:92px}
+.arc-row{border-radius:var(--r-lg);padding:16px 18px}
+.arc-row .note{color:var(--soft)}
+.arc-right .date{opacity:.8}
+
+/* 收藏小球：玻璃质感 */
+.fav{border:none;box-shadow:0 6px 16px rgba(158,117,38,.42),inset 0 1px 1px rgba(255,255,255,.85)}
+.fav[aria-pressed="false"]{box-shadow:0 4px 12px rgba(158,117,38,.18),inset 0 1px 1px rgba(255,255,255,.6)}
+.mini-del{border:1px solid var(--glass-line);border-radius:10px;box-shadow:0 4px 12px color-mix(in srgb,var(--ink) 12%,transparent);background:var(--glass-a);backdrop-filter:blur(8px)}
+.mini-del:hover{background:var(--accent);color:#fff;border-color:transparent}
+
+/* 心愿单 */
+.wish-card{border-radius:var(--r-lg);padding:16px 16px 12px;
+  background-image:
+    linear-gradient(150deg,color-mix(in srgb,var(--c) 18%,transparent),transparent 60%),
+    linear-gradient(150deg,color-mix(in srgb,var(--accent) 7%,var(--glass-a)),var(--glass-b) 58%,color-mix(in srgb,var(--accent2) 9%,var(--glass-a)))}
+.wish-card::before{height:4px;border-radius:var(--r-lg) var(--r-lg) 0 0;opacity:.9}
+.wish-rail{border-radius:var(--r-lg);overflow:hidden}
+.wish-head{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--accent2) 12%,transparent)}
+
+/* 摘抄 / 备忘录 */
+.qcard{border-radius:var(--r-lg);padding:20px}
+.qcard .from{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.memo-head{border-radius:var(--r-md);padding:12px 14px}
+.memo-head::before{height:4px;border-radius:var(--r-md) var(--r-md) 0 0;opacity:.9}
+.memo-card{border-radius:var(--r-lg)}
+.memo-card::before{left:0;top:0;bottom:auto;width:100%;height:4px;border-right:none;
+  border-radius:var(--r-lg) var(--r-lg) 0 0;opacity:.9}
+.memo-card p{padding-left:0}
+.memo-card .mfoot{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);padding-left:0}
+.memo-card .mfoot .del,.qcard .del{border-bottom:none;opacity:.85}
+
+/* 主页 */
+.avatar-wrap{border:1px solid var(--glass-line);border-radius:22px;background:linear-gradient(150deg,var(--glass-a),var(--glass-b));box-shadow:0 12px 26px color-mix(in srgb,var(--ink) 14%,transparent),var(--glass-in);overflow:hidden}
+.avatar-wrap.empty::before{border:1px dashed color-mix(in srgb,var(--ink) 22%,transparent);border-radius:14px}
+.profile-mini{padding:18px}
+.fav-panel{border-radius:var(--r-lg)}
+.fav-panel .fh{border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent);background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.fav-row{border-bottom:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.fav-more{border-top:1px solid color-mix(in srgb,var(--ink) 10%,transparent)}
+.fav-panel .fh h2::before{border:none;box-shadow:0 4px 12px rgba(158,117,38,.5)}
+
+/* 弹窗：厚玻璃 */
+.modal{background:rgba(10,12,24,.32);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
+.modal-card{border:1px solid var(--glass-line);border-radius:var(--r-lg);padding:24px 26px;
+  background:linear-gradient(150deg,var(--glass-a),var(--glass-b) 60%,var(--glass-a));
+  box-shadow:0 30px 70px rgba(10,12,24,.34),var(--glass-in)}
+.modal-card h2{margin-bottom:18px}
+.modal-acts{margin-top:20px}
+.themes-empty{border-radius:var(--r-md);border:1px dashed color-mix(in srgb,var(--ink) 26%,transparent)}
+.custom-colors{border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+
+/* 空状态 / toast / 悬浮球 */
+.empty{border:1px dashed color-mix(in srgb,var(--ink) 26%,transparent);border-radius:var(--r-lg);background:color-mix(in srgb,var(--glass-a) 70%,transparent)}
+.toast{border-radius:999px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 72%,#fff),var(--accent));
+  color:var(--on-accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--glass-line));
+  box-shadow:0 16px 36px color-mix(in srgb,var(--accent) 34%,transparent),var(--glass-in);padding:10px 20px}
+.fab{width:54px;height:54px;border:none;border-radius:50%;
+  background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 68%,#fff),var(--accent));color:var(--on-accent);
+  box-shadow:0 18px 38px color-mix(in srgb,var(--accent) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.6);transition:.16s}
+.fab:hover{transform:translateY(-2px);box-shadow:0 24px 46px color-mix(in srgb,var(--accent) 44%,transparent),var(--glass-in)}
+.fab:active{transform:translateY(0) scale(.97)}
+
+/* 手机上侧栏变顶部玻璃条 */
+@media (max-width:1000px){
+  .side{border-radius:0 0 var(--r-lg) var(--r-lg);border-left:1px solid var(--glass-line);border-bottom:1px solid var(--glass-line)}
+  .nav a.on{box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 34%,transparent),var(--glass-in)}
+}/* 按钮与控件：小尺寸按钮同样换成柔和阴影 */
+.btn.small, .wish-rail .btn.small{
+  box-shadow:0 6px 16px color-mix(in srgb,var(--ink) 9%,transparent),var(--glass-in);
+}
+.btn.small:hover, .wish-rail .btn.small:hover{
+  box-shadow:0 8px 20px color-mix(in srgb,var(--ink) 13%,transparent),var(--glass-in);transform:none;
+}
 </style>
 </head>
 <body data-theme="vivid">
@@ -1608,6 +1818,12 @@ document.getElementById("demoClear").addEventListener("click", () => {
 document.getElementById("demoRestore").addEventListener("click", demoRestore);
 
 /* ===================== 主题 ===================== */
+function isDarkColor(hex){
+  const h = String(hex || "").replace("#", "");
+  if (h.length < 6) return false;
+  const r = parseInt(h.slice(0,2),16), g = parseInt(h.slice(2,4),16), b = parseInt(h.slice(4,6),16);
+  return (0.2126*r + 0.7152*g + 0.0722*b) < 110;
+}
 const THEMES = {
   vivid: {
     name: "奶油橙绿",
@@ -1696,6 +1912,8 @@ function applyTheme(){
   const vars = t.mode === "custom" ? buildCustom(t.custom) : THEMES[t.mode].vars;
   Object.keys(vars).forEach(k => document.documentElement.style.setProperty("--" + k, vars[k]));
   document.body.dataset.theme = t.mode;
+  /* 深色背景换暗玻璃，否则浅色玻璃糊成一片 */
+  document.body.dataset.dark = isDarkColor(vars.bg) ? "1" : "0";
   const nameEl = document.getElementById("themeName");
   if (nameEl) nameEl.textContent = t.mode === "custom" ? "自定义" : THEMES[t.mode].name;
   document.querySelectorAll("[data-theme-btn]").forEach(b =>
